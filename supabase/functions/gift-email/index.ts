@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
-const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.app", "https://nevufit.app"];
+const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.com", "https://nevufit.com"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
   return {
@@ -38,7 +38,7 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
 
   const steps = en
     ? [
-        "Open www.nuvifit.app on your phone (on iPhone, use Safari).",
+        "Open www.nevufit.com on your phone (on iPhone, use Safari).",
         "To install it as an app: on iPhone tap Share → «Add to Home Screen»; on Android, tap ⋮ → «Install app».",
         "Create your account or sign in with this email (the code only works on this account).",
         "Go to Profile and enter your code under «I have a code».",
@@ -47,7 +47,7 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
           : "Type the code above and tap Activate. Done: you have Premium forever.",
       ]
     : [
-        "Abre www.nuvifit.app no telemóvel (no iPhone, usa o Safari).",
+        "Abre www.nevufit.com no telemóvel (no iPhone, usa o Safari).",
         "Para a teres como app: no iPhone toca em Partilhar → «Adicionar ao ecrã principal»; no Android, no menu ⋮ → «Instalar app».",
         "Cria a tua conta ou entra com este email (o código só funciona nesta conta).",
         "Vai a Perfil e escreve o código em «Tenho um código» (no cartão Versão gratuita).",
@@ -63,7 +63,7 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
   const lblBye = en ? "Enjoy your workouts!" : "Bons treinos!";
   const lblHi = en ? "Hi!" : "Olá!";
 
-  const text = `${lblHi}\n\n${subject.replace(" 🎁", "")}: ${intro}\n\n${lblCode}: ${code}\n\n${lblHow}:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n${lblOnce}\n\n${lblBye}\nnevufit · www.nuvifit.app`;
+  const text = `${lblHi}\n\n${subject.replace(" 🎁", "")}: ${intro}\n\n${lblCode}: ${code}\n\n${lblHow}:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n${lblOnce}\n\n${lblBye}\nnevufit · www.nevufit.com`;
 
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#f3ede3;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#33291a">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px">
@@ -74,9 +74,9 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
 <div style="background:#33291a;color:#f7f1e7;border-radius:16px;padding:18px;text-align:center"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#d8c29a">${lblCode}</div><div style="font-size:22px;font-weight:800;letter-spacing:2px;margin-top:6px;font-family:Menlo,Consolas,monospace">${esc(code)}</div></div>
 <h2 style="font-size:16px;margin:24px 0 10px">${lblHow}</h2>
 <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:#33291a">${steps.map((s) => `<li style="margin-bottom:6px">${esc(s)}</li>`).join("")}</ol>
-<p style="text-align:center;margin:24px 0 4px"><a href="https://www.nuvifit.app" style="display:inline-block;background:#8f7d5e;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:14px">${lblCta}</a></p>
+<p style="text-align:center;margin:24px 0 4px"><a href="https://www.nevufit.com" style="display:inline-block;background:#8f7d5e;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:14px">${lblCta}</a></p>
 <p style="font-size:13px;color:#8f7d5e;margin:16px 0 0;text-align:center">${lblOnce}</p>
-</div><p style="font-size:12px;color:#8f7d5e;text-align:center;margin-top:18px">nevufit · www.nuvifit.app</p></div></body></html>`;
+</div><p style="font-size:12px;color:#8f7d5e;text-align:center;margin-top:18px">nevufit · www.nevufit.com</p></div></body></html>`;
 
   return { subject, text, html };
 }

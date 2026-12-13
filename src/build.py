@@ -18,7 +18,7 @@ SENTRY_INIT = (
     "(function(){if(!window.Sentry)return;var h=location.hostname;Sentry.init({"
     f'dsn:"{SENTRY_DSN}",'
     'release:"nevufit@__SENTRY_RELEASE__",'
-    'environment:/(^|\\.)(nuvifit|nevufit)\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
+    'environment:/(^|\\.)(nuvifit\\.app|nevufit\\.com)$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
     "sendDefaultPii:false,"
     "integrations:[Sentry.browserTracingIntegration()],"
     "tracesSampleRate:0.2,"
@@ -50,7 +50,7 @@ POSTHOG_INIT = (
     "disable_session_recording:true,disable_surveys:true,capture_exceptions:false,"
     "mask_personal_data_properties:true"
     "});"
-    'posthog.register({environment:/(^|\\.)(nuvifit|nevufit)\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
+    'posthog.register({environment:/(^|\\.)(nuvifit\\.app|nevufit\\.com)$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
     'app_release:"__SENTRY_RELEASE__"})})()'
 )
 MEDIA_BASE = f"{SB}/storage/v1/object/public/media/v1/"

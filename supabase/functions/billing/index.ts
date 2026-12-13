@@ -6,7 +6,7 @@ import {
   PRICES, stripe, StripeError, syncSubscription, COUPON_HALF,
 } from "../_shared/stripe.ts";
 
-const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.app", "https://nevufit.app"];
+const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.com", "https://nevufit.com"];
 // Em modo de teste do Stripe também aceita a app a correr no computador.
 const allowed = (o: string) => ORIGINS.includes(o) || (isTestMode() && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(o));
 const cors = (req: Request) => {
@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const action = String(body?.action || "");
   const origin = req.headers.get("origin") || "";
-  const back = allowed(origin) ? origin : "https://www.nuvifit.app";
+  const back = allowed(origin) ? origin : "https://www.nevufit.com";
 
   try {
     const { data: bill } = await admin.from("billing_customers").select("*").eq("user_id", user.id).maybeSingle();

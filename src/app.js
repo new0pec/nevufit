@@ -658,8 +658,11 @@ const PATTERNS=[
 /* ---------- state ---------- */
 const DEF={startDate:null,account:null,theme:"light",lang:"pt",screen:"ob",step:0,tab:"hoje",sub:"none",profile:{name:"",goal:"massa",level:"ini",place:"casa",days:4,minutes:20,age:30,height:165,weight:68,target:62,excl:[],other:[]},weights:[],done:{},eaten:{},plates:{},myPlates:[],favEx:[],useFav:true,dish:{meal:"Almoço",mode:"kcal",items:[]},meal:"Todas",chartMode:"peso",plan:"anual"};
 let S;
-/* endereços antigos: levam para www.nuvifit.app, com os dados guardados neste telemóvel */
-if(["brisa-fit.vercel.app","nuvifit.vercel.app","nuvifit.app"].includes(location.hostname)){location.replace("https://www.nuvifit.app"+location.pathname+location.search)}
+/* a app mudou para www.nevufit.com. Os dados guardados ficam presos ao endereço onde foram criados,
+   por isso só leva já para o novo quem ainda não tem nada guardado neste telemóvel. Quem tem dados vê um aviso (sheetMoved). */
+const NEW_HOME="https://www.nevufit.com";
+const OLD_HOST=["www.nuvifit.app","nuvifit.app","nuvifit.vercel.app","brisa-fit.vercel.app"].includes(location.hostname);
+if(OLD_HOST){let has=true;try{has=["nevufit","nuvifit","brisa-fit"].some(k=>localStorage.getItem(k))}catch(e){}if(!has)location.replace(NEW_HOME+location.pathname+location.search)}
 /* (removido por segurança: a importação de estado pelo endereço #nvm= permitia injetar dados por um link) */
 if(location.hash.startsWith("#nvm="))history.replaceState(null,"",location.pathname+location.search);
 try{S=JSON.parse(localStorage.getItem("nevufit")||localStorage.getItem("nuvifit")||localStorage.getItem("brisa-fit"))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
@@ -902,6 +905,18 @@ function logEv(event,meta){track(event,meta||undefined);try{if(!BACKEND||!sb)ret
 function logOpen(){if(!uid)return;const k=iso(today);if(S.evOpen===k)return;S.evOpen=k;save();logEv("app_open")}
 const REF_DISC=.22;
 function refDisc(){return !!S.refBy&&!["active","paused","gift"].includes(S.sub)}
+function sheetMoved(){
+  const en=S.lang==="en",acc=!!(S.account&&S.account.email);
+  try{localStorage.setItem("nevufit-moved",iso(today))}catch(e){}
+  openSheet(`${sheetHead(en?"We have a new address":"Temos um novo endereço")}<div class="stack" style="text-align:center">
+   <span class="pill rose" style="align-self:center">${I(IC.heart,13,2.2)} www.nevufit.com</span>
+   <h2 style="font-size:23px;font-weight:800;margin:4px 0">${en?"nevufit now lives at nevufit.com":"A nevufit mudou-se para nevufit.com"}</h2>
+   ${acc?`<p class="muted" style="margin:0">${en?`Open the new address and sign in with <b>${esc(S.account.email)}</b>. All your data comes with you.`:`Abre o novo endereço e entra com <b>${esc(S.account.email)}</b>. Os teus dados vão todos contigo.`}</p>
+   <button class="btn press" data-a="goNewHome">${en?"Open nevufit.com":"Abrir nevufit.com"}</button>`
+   :`<p class="muted" style="margin:0">${en?"Your data is saved only on this phone, at the old address. Create a free account first, so it comes with you to the new one.":"Os teus dados estão guardados só neste telemóvel, no endereço antigo. Cria primeiro uma conta grátis, para eles irem contigo para o novo."}</p>
+   <button class="btn press" data-a="accNow">${en?"Create my account":"Criar a minha conta"}</button>`}
+   <button class="btn ghost press" data-a="closeSheet">${en?"Later":"Mais tarde"}</button></div>`);
+}
 async function sheetInvite(){
   const en=S.lang==="en";
   if(!canInvite()){openSheet(`${sheetHead(en?"Invite friends":"Convida amigas")}<div class="stack" style="text-align:center">
@@ -910,7 +925,7 @@ async function sheetInvite(){
    <p class="muted" style="margin:0">${en?"Once you get Premium, you can invite your friends, and you both win. And you have the option of getting your app fully unlocked.":"Quando adquirires o Premium, ficas habilitada a poder convidar as tuas amigas, e ambas ficam a ganhar. E tens a opção da tua aplicação ficar totalmente desbloqueada."}</p>
    ${S.sub==="trial"?`<p class="small muted" style="margin:0">${en?"You're on the free trial: invites unlock on your first payment.":"Estás no teste grátis: os convites desbloqueiam no primeiro pagamento."}</p>`:`<button class="btn press" data-a="paywall">${en?"See Premium":"Ver o Premium"}</button>`}</div>`);return}
   if(!S.refCode){S.refCode=refCodeNew();save();schedulePush()}
-  const link="https://www.nuvifit.app/?ref="+S.refCode,life=!!(S.addons&&S.addons.ref_lifetime);
+  const link="https://www.nevufit.com/?ref="+S.refCode,life=!!(S.addons&&S.addons.ref_lifetime);
   openSheet(`${sheetHead(en?"Invite friends":"Convida amigas")}<div class="stack">
    <div style="text-align:center"><span class="pill rose">${I(IC.heart,13,2.2)} ${en?"Training together is easier":"Treinar juntas é mais fácil"}</span>
    <h2 style="font-size:24px;font-weight:800;margin:10px 0 4px">${life?(en?"nevufit is yours forever":"A nevufit é tua para sempre"):(en?"Invite 10 and nevufit is fully unlocked.":"Convida 10 e a nevufit fica totalmente desbloqueada.")}</h2>
@@ -1008,8 +1023,8 @@ async function sheetAdminCodes(){
 }
 let ADMIN_LAST_EMAIL="",ADM_TYPE="3",ADM_LANG="pt",ADMIN_LAST_TYPE="life";
 function admNewBox(c){return `<div class="glass card" style="text-align:center"><span class="small muted">Novo código · ${ADMIN_LAST_TYPE==="life"?"para sempre":ADMIN_LAST_TYPE==="12"?"1 ano":ADMIN_LAST_TYPE==="1"?"1 mês":"3 meses"}</span><div class="num" style="font-size:clamp(15px,5vw,20px);font-weight:800;letter-spacing:1px;white-space:nowrap;margin:4px 0 10px">${esc(c)}</div><div class="row" style="gap:8px"><button class="btn sm press" style="flex:1" data-a="adminShare">Partilhar</button><button class="btn sm light press" style="flex:1" data-a="adminCopy">Copiar</button></div>${ADMIN_LAST_EMAIL?`<a class="small" style="display:block;margin-top:10px;color:var(--accent);font-weight:700" href="${esc(admMailto(ADMIN_LAST_EMAIL,c))}">Enviar outra vez pelo meu email</a>`:""}</div>`}
-const ADM_STEPS=["Abre www.nuvifit.app no telemóvel (no iPhone, usa o Safari).","Para a teres como app: no iPhone toca em Partilhar → «Adicionar ao ecrã principal»; no Android, no menu ⋮ → «Instalar app».","Cria a tua conta ou entra com este email (o código só funciona nesta conta).","Vai a Perfil e toca em «Tenho um código» (no cartão Versão gratuita).","Escreve o código e toca em Ativar."];
-function admMailto(email,code,ty){ty=ty||ADMIN_LAST_TYPE;const what=ty==="life"?"a nevufit Premium para sempre":ty==="12"?"1 ano de nevufit Premium":ty==="1"?"1 mês de nevufit Premium":"3 meses de nevufit Premium";const sub="Ofereceram-te "+what+" 🎁",body=`Olá!\n\nOfereceram-te ${what}: todos os treinos, receitas, plano semanal, lista de compras e histórico de refeições.\n\nO teu código: ${code}\n\nComo usar:\n${ADM_STEPS.map((x,i)=>`${i+1}. ${x}`).join("\n")}\n\nO código só pode ser usado uma vez.\n\nBons treinos!\nnevufit · www.nuvifit.app`;return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`}
+const ADM_STEPS=["Abre www.nevufit.com no telemóvel (no iPhone, usa o Safari).","Para a teres como app: no iPhone toca em Partilhar → «Adicionar ao ecrã principal»; no Android, no menu ⋮ → «Instalar app».","Cria a tua conta ou entra com este email (o código só funciona nesta conta).","Vai a Perfil e toca em «Tenho um código» (no cartão Versão gratuita).","Escreve o código e toca em Ativar."];
+function admMailto(email,code,ty){ty=ty||ADMIN_LAST_TYPE;const what=ty==="life"?"a nevufit Premium para sempre":ty==="12"?"1 ano de nevufit Premium":ty==="1"?"1 mês de nevufit Premium":"3 meses de nevufit Premium";const sub="Ofereceram-te "+what+" 🎁",body=`Olá!\n\nOfereceram-te ${what}: todos os treinos, receitas, plano semanal, lista de compras e histórico de refeições.\n\nO teu código: ${code}\n\nComo usar:\n${ADM_STEPS.map((x,i)=>`${i+1}. ${x}`).join("\n")}\n\nO código só pode ser usado uma vez.\n\nBons treinos!\nnevufit · www.nevufit.com`;return `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`}
 async function adminGenerate(){
   const email=(document.getElementById("admEmail")?.value||"").trim().toLowerCase(),reason=(document.getElementById("admReason")?.value||"").trim();
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toastMsg("Escreve um email válido");document.getElementById("admEmail")?.focus();return}
@@ -1550,9 +1565,26 @@ async function pullAll(){
       if(upFav)setTimeout(pushAll,0);
       if(S.screen==="ob"&&S.step!==10){S.screen="app";S.tab=S.tab||"hoje";if(!S.weights.length)seedWeights()}HAS_REMOTE=true;
       applyLang();applyTheme();
-    }else{HAS_REMOTE=false;pulling=false;if(S.screen==="app"||S.step>=8)await pushAll()}
+    }else{HAS_REMOTE=false;pulling=false;if(S.screen==="app"||S.step>=8){await pushAll();await uploadHistory(ws.data,pl&&!pl.error?pl.data:null)}}
   }catch(e){console.warn("pull",e)}
   pulling=false;SYNCING=false;save(true);render();
+}
+/* conta nova numa app já usada: envia também o histórico guardado no telemóvel (pratos registados, receitas comidas, treinos feitos),
+   para não se perder ao entrar noutro telemóvel ou noutro endereço. Pratos e treinos só se a conta ainda não tiver nenhum. */
+async function uploadHistory(haveW,haveP){
+  if(!uid)return;
+  try{
+    const lim=new Date(today);lim.setDate(lim.getDate()-400);const from=iso(lim);
+    const plates=[],meals=[],wos=[];
+    if(!(haveP&&haveP.length))for(const d in (S.plates||{}))if(d>=from)(S.plates[d]||[]).forEach(p=>{if(p&&p.id)plates.push({user_id:uid,id:p.id,log_date:d,meal:p.meal||"Almoço",name:p.name||"Prato",kcal:Math.round(+p.k||0),protein:+p.p||0,carbs:+p.c||0,fat:+p.f||0,items:Array.isArray(p.items)?p.items:[]})});
+    for(const d in (S.eaten||{}))(S.eaten[d]||[]).forEach(id=>{if(typeof id==="string")meals.push({user_id:uid,log_date:d,recipe_id:id})});
+    if(!(haveW&&haveW.length))for(const d in (S.done||{}))wos.push({user_id:uid,session_date:d,plan_day:Number.isInteger(S.done[d])?S.done[d]:null,routine:"plan"});
+    const up=async(tb,rows,opt)=>{for(let i=0;i<rows.length;i+=200){const ch=rows.slice(i,i+200);const {error}=opt?await sb.from(tb).upsert(ch,opt):await sb.from(tb).insert(ch);
+      if(error){console.warn("upload",tb,error);for(const r of ch){try{opt?await sb.from(tb).upsert(r,opt):await sb.from(tb).insert(r)}catch(e){}}}}};
+    await up("plate_logs",plates,{onConflict:"user_id,id"});
+    await up("meal_logs",meals,{onConflict:"user_id,log_date,recipe_id"});
+    await up("workout_sessions",wos,null);
+  }catch(e){console.warn("upload",e)}
 }
 let HAS_REMOTE=false;
 /* ---------- pagamentos (Stripe, através da função "billing" no Supabase) ---------- */
@@ -1949,7 +1981,7 @@ function goalShow(g){g=g||goalInfo();if(!g)return;const en=S.lang==="en";documen
   <div class="gtk"><div class="top"><div class="nvlogo" aria-label="nevufit"><b>nevu</b><i>fit<em></em></i></div><span class="bdg">🎉 ${en?"GOAL":"META"}</span></div>
    <div class="lb">${en?"I REACHED":"CHEGUEI AOS"}</div><div class="big num">${goalN(g.t)}<small> kg</small></div><div class="cut"></div>
    <div class="sts"><div><span>${g.lose?(en?"LOST":"PERDI"):(en?"GAINED":"GANHEI")}</span><b class="num">${kg(g.diff)} kg</b></div><div><span>${en?"WEEKS":"SEMANAS"}</span><b class="num">${g.weeks}</b></div><div><span>${en?"WORKOUTS":"TREINOS"}</span><b class="num">${g.wk}</b></div></div>
-   <div class="ft"><span>${goalDate(g.date)}</span><span>nuvifit.app</span></div></div>
+   <div class="ft"><span>${goalDate(g.date)}</span><span>nevufit.com</span></div></div>
   <div class="gbt"><button class="btn press" data-a="goalShare">${I(IC.share,18,2.2)} ${en?"Share on social media":"Partilhar nas redes sociais"}</button><div class="row2"><button class="btn light press" data-a="goalSave">${en?"Save image":"Guardar imagem"}</button><button class="btn ghost press" data-a="goalClose">${en?"Close":"Fechar"}</button></div></div>`;
   document.body.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add("show")));
   try{navigator.vibrate&&navigator.vibrate([30,60,30,60,120])}catch(e){}haptic()}
@@ -1967,11 +1999,11 @@ function goalCanvas(){const g=goalInfo();if(!g)return null;const en=S.lang==="en
   const dy=cy+780;x.setLineDash([16,14]);x.strokeStyle="rgba(247,241,231,.25)";x.lineWidth=4;x.beginPath();x.moveTo(cx,dy);x.lineTo(cx+cw,dy);x.stroke();x.setLineDash([]);x.fillStyle="#f3ede3";for(const k of [cx,cx+cw]){x.beginPath();x.arc(k,dy,34,0,7);x.fill()}
   const col=(cw-144)/3,st=[[g.lose?(en?"LOST":"PERDI"):(en?"GAINED":"GANHEI"),kg(g.diff)+" kg"],[en?"WEEKS":"SEMANAS",String(g.weeks)],[en?"WORKOUTS":"TREINOS",String(g.wk)]];
   st.forEach(([a,b],i)=>{const sx=L+i*col;x.fillStyle="#d8c29a";x.font=`700 30px ${F}`;x.letterSpacing="2px";x.fillText(a,sx,dy+110);x.fillStyle="#f7f1e7";x.font=`800 62px ${F}`;x.letterSpacing="-1px";x.fillText(b,sx,dy+185)});
-  x.fillStyle="#d8c29a";x.font=`600 32px ${F}`;x.letterSpacing="0px";x.fillText(goalDate(g.date),L,cy+ch-64);x.textAlign="right";x.fillText("nuvifit.app",cx+cw-72,cy+ch-64);x.textAlign="left";
+  x.fillStyle="#d8c29a";x.font=`600 32px ${F}`;x.letterSpacing="0px";x.fillText(goalDate(g.date),L,cy+ch-64);x.textAlign="right";x.fillText("nevufit.com",cx+cw-72,cy+ch-64);x.textAlign="left";
   return c}
 function goalBlob(){return new Promise(res=>{const c=goalCanvas();if(!c)return res(null);c.toBlob(b=>res(b),"image/png")})}
 async function goalSave(){const b=await goalBlob();if(!b)return;const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="nevufit-meta.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);haptic();toastMsg(S.lang==="en"?"Image saved":"Imagem guardada")}
-async function goalShare(){const b=await goalBlob();if(!b)return;const en=S.lang==="en",f=new File([b],"nevufit-meta.png",{type:"image/png"}),txt=en?"I reached my goal with nevufit! 🎉 www.nuvifit.app":"Atingi a minha meta com a nevufit! 🎉 www.nuvifit.app";
+async function goalShare(){const b=await goalBlob();if(!b)return;const en=S.lang==="en",f=new File([b],"nevufit-meta.png",{type:"image/png"}),txt=en?"I reached my goal with nevufit! 🎉 www.nevufit.com":"Atingi a minha meta com a nevufit! 🎉 www.nevufit.com";
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt});return}}catch(e){if(e&&e.name==="AbortError")return}
   goalSave()}
 function toastMsg(t){let el=document.getElementById("toast");if(!el){el=document.createElement("div");el.id="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=t;el.className="show";clearTimeout(toastMsg._t);toastMsg._t=setTimeout(()=>el.className="",3200)}
@@ -2206,10 +2238,10 @@ document.addEventListener("click",ev=>{
    case "adminCodes":sheetAdminCodes();return;
    case "adminGen":adminGenerate();return;
    case "adminCopy":{try{navigator.clipboard.writeText(ADMIN_LAST);toastMsg("Código copiado")}catch(e){}return}
-   case "adminShare":{const t="Tens Premium vitalício na nevufit! Abre www.nuvifit.app, cria conta e vai a Perfil → Oferecer nevufit → «Recebeste um código?». O teu código: "+ADMIN_LAST;if(navigator.share)navigator.share({title:"nevufit",text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toastMsg("Mensagem copiada")}catch(e){}}return}
+   case "adminShare":{const t="Tens Premium vitalício na nevufit! Abre www.nevufit.com, cria conta e vai a Perfil → Oferecer nevufit → «Recebeste um código?». O teu código: "+ADMIN_LAST;if(navigator.share)navigator.share({title:"nevufit",text:t}).catch(()=>{});else{try{navigator.clipboard.writeText(t);toastMsg("Mensagem copiada")}catch(e){}}return}
    case "invite":sheetInvite();return;
-   case "shareRef":{if(!canInvite()){sheetInvite();return}const url="https://www.nuvifit.app/?ref="+S.refCode,txt=S.lang==="en"?`Shall we train together? Try nevufit with my invite and get 22% off your first month. Code: ${S.refCode}`:`Vamos treinar juntas? Experimenta a nevufit com o meu convite e tens 22% de desconto no primeiro mês. Código: ${S.refCode}`;if(navigator.share)navigator.share({title:"nevufit",text:txt,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt+" "+url);toastMsg("Ligação copiada")}return;}
-   case "copyRef":{if(!canInvite()){sheetInvite();return}const url="https://www.nuvifit.app/?ref="+S.refCode;try{navigator.clipboard.writeText(url);toastMsg("Ligação copiada")}catch(e){}haptic();return;}
+   case "shareRef":{if(!canInvite()){sheetInvite();return}const url="https://www.nevufit.com/?ref="+S.refCode,txt=S.lang==="en"?`Shall we train together? Try nevufit with my invite and get 22% off your first month. Code: ${S.refCode}`:`Vamos treinar juntas? Experimenta a nevufit com o meu convite e tens 22% de desconto no primeiro mês. Código: ${S.refCode}`;if(navigator.share)navigator.share({title:"nevufit",text:txt,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(txt+" "+url);toastMsg("Ligação copiada")}return;}
+   case "copyRef":{if(!canInvite()){sheetInvite();return}const url="https://www.nevufit.com/?ref="+S.refCode;try{navigator.clipboard.writeText(url);toastMsg("Ligação copiada")}catch(e){}haptic();return;}
    case "gift":sheetGift();return;
    case "giftSel":sheetGift(arg);return;
    case "giftBuy":toastMsg("Os pagamentos ficam disponíveis em breve");return;
@@ -2252,6 +2284,7 @@ document.addEventListener("click",ev=>{
    case "fdel":{if(FCUR&&FCUR.idx!=null){dish().items.splice(FCUR.idx,1);DISH_PREV=null;DISH_MSG="";save(true)}sheetDish();return}
    case "plateDel":{if(S.dEdit&&S.dEdit.k==="p"&&S.dEdit.id===arg&&S.dEdit.day===iso(today))endEdit();const l=platesToday(),k=l.findIndex(p=>p.id===arg);if(k>=0){logPlate(l[k],iso(today),false);l.splice(k,1);if(!l.length)delete S.plates[iso(today)];save();softRender()}return}
    case "closeSheet":closeSheet();if(S.screen==="app")softRender();return;
+   case "goNewHome":location.href=NEW_HOME+"/";return;
    case "ing":el.classList.toggle("on");return;
    case "eat":case "eatS":{const d=iso(today),l=S.eaten[d]||(S.eaten[d]=[]),k=l.indexOf(arg),add=k<0;if(add)l.push(arg);else l.splice(k,1);if(!l.length)delete S.eaten[d];save();logMeal(arg,d,add);
      if(cmd==="eatS"){sheetRecipe(arg);softRender()}else softRender();return}
@@ -2295,3 +2328,4 @@ if(S.push&&S.push.on&&pushSupported())swReady().catch(()=>{});
 if(location.hash==="#app"&&S.screen==="ob"){S.screen="app";S.sub="trial";S.profile.name="Ana";S.profile.goal="perder";seedWeights();}
 if(S.screen==="ob"&&S.step===7)S.step=6;
 render();
+if(OLD_HOST&&S.screen==="app"){let last="";try{last=localStorage.getItem("nevufit-moved")||""}catch(e){}if(last!==iso(today))setTimeout(()=>{try{if(!document.getElementById("sheetWrap").classList.contains("open"))sheetMoved()}catch(e){}},900)}

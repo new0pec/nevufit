@@ -2,7 +2,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { stripe, StripeError } from "../_shared/stripe.ts";
 
-const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.app", "https://nevufit.app"];
+const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.com", "https://nevufit.com"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
   return {
