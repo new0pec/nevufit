@@ -568,7 +568,7 @@ html[data-pal="aveia"][data-mode="dark"] input::placeholder{color:rgba(251,247,2
 .nvlogo{display:flex;flex-direction:column;line-height:.86;margin-top:6px;letter-spacing:-.05em}
 .ob-welcome h1.nvlogo{font-size:52px;line-height:.88}
 .nvlogo b{font-weight:800;color:#33291a}
-.nvlogo i{font-style:normal;font-weight:500;color:#8f7d5e;display:flex;align-items:flex-end;gap:.05em}
+.nvlogo i{font-style:normal;font-weight:800;color:#8f7d5e;display:flex;align-items:flex-end;gap:.05em}
 .nvlogo em{width:.24em;height:.24em;border-radius:50%;background:#8f7d5e;display:inline-block;margin-bottom:.08em}
 .ob-welcome{margin-bottom:auto;padding:6px 6px 0;color:#2b2318}
 .ob-welcome span{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;opacity:.85}

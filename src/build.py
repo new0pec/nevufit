@@ -17,8 +17,8 @@ SENTRY_SDK = "/vendor/sentry-11.27.0/bundle.tracing.min.js"
 SENTRY_INIT = (
     "(function(){if(!window.Sentry)return;var h=location.hostname;Sentry.init({"
     f'dsn:"{SENTRY_DSN}",'
-    'release:"nuvifit@__SENTRY_RELEASE__",'
-    'environment:/(^|\\.)nuvifit\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
+    'release:"nevufit@__SENTRY_RELEASE__",'
+    'environment:/(^|\\.)(nuvifit|nevufit)\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
     "sendDefaultPii:false,"
     "integrations:[Sentry.browserTracingIntegration()],"
     "tracesSampleRate:0.2,"
@@ -50,7 +50,7 @@ POSTHOG_INIT = (
     "disable_session_recording:true,disable_surveys:true,capture_exceptions:false,"
     "mask_personal_data_properties:true"
     "});"
-    'posthog.register({environment:/(^|\\.)nuvifit\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
+    'posthog.register({environment:/(^|\\.)(nuvifit|nevufit)\\.app$/.test(h)?"production":(h==="localhost"||h==="127.0.0.1")?"local":"preview",'
     'app_release:"__SENTRY_RELEASE__"})})()'
 )
 MEDIA_BASE = f"{SB}/storage/v1/object/public/media/v1/"
@@ -89,13 +89,13 @@ CFG = (
 PWA_META = (
     '<meta name="apple-mobile-web-app-capable" content="yes">\n'
     '<meta name="apple-mobile-web-app-status-bar-style" content="default">\n'
-    '<meta name="apple-mobile-web-app-title" content="nuvifit">\n'
+    '<meta name="apple-mobile-web-app-title" content="nevufit">\n'
     '<meta name="theme-color" content="#f7f3ec">\n'
-    '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">\n'
-    '<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">\n'
-    '<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">\n'
-    '<link rel="alternate icon" href="/favicon.ico?v=2">\n'
-    '<link rel="manifest" href="/manifest.json?v=2">\n'
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">\n'
+    '<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml">\n'
+    '<link rel="icon" href="/favicon-32.png?v=3" sizes="32x32" type="image/png">\n'
+    '<link rel="alternate icon" href="/favicon.ico?v=3">\n'
+    '<link rel="manifest" href="/manifest.json?v=3">\n'
     '<meta name="viewport"'
 )
 
@@ -166,7 +166,7 @@ def build_offline(template: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build da aplicação nuvifit")
+    parser = argparse.ArgumentParser(description="Build da aplicação nevufit")
     parser.add_argument("--offline", action="store_true", help="Gera também a versão standalone com imagens em Base64")
     args = parser.parse_args()
 

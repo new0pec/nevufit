@@ -1,12 +1,12 @@
-/* nuvifit · service worker: só trata das notificações (não guarda a app em cache) */
+/* nevufit · service worker: só trata das notificações (não guarda a app em cache) */
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("push", (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "nuvifit", {
-    body: d.body || "", icon: "/apple-touch-icon.png?v=2", badge: "/favicon-32.png?v=2",
-    tag: d.tag || "nuvifit", data: { url: d.url || "/" },
+  e.waitUntil(self.registration.showNotification(d.title || "nevufit", {
+    body: d.body || "", icon: "/apple-touch-icon.png?v=3", badge: "/favicon-32.png?v=3",
+    tag: d.tag || "nevufit", data: { url: d.url || "/" },
   }));
 });
 self.addEventListener("notificationclick", (e) => {

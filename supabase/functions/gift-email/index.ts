@@ -1,11 +1,11 @@
-// nuvifit · envia por email um código de oferta (vitalício ou por meses; só administradores).
+// nevufit · envia por email um código de oferta (vitalício ou por meses; só administradores).
 // Suporta português (pt) e inglês (en): usa o idioma escolhido no painel de administrador (campo "lang" do pedido); por defeito, português.
 // Envia pela caixa de email própria (segredos SMTP_HOST, SMTP_USER, SMTP_PASS e, opcional, SMTP_PORT, por defeito 465)
-// ou, em alternativa, pela Resend (RESEND_API_KEY). O remetente é MAIL_FROM ou, por defeito, «nuvifit <SMTP_USER>».
+// ou, em alternativa, pela Resend (RESEND_API_KEY). O remetente é MAIL_FROM ou, por defeito, «nevufit <SMTP_USER>».
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
-const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app"];
+const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.app", "https://nevufit.app"];
 const cors = (req: Request) => {
   const o = req.headers.get("origin") || "";
   return {
@@ -28,8 +28,8 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
       : (n === 12 ? "1 ano" : n === 1 ? "1 mês" : `${n} meses`);
 
   const what = en
-    ? (months ? `${dur(months)} of nuvifit Premium` : "nuvifit Premium forever")
-    : (months ? `${dur(months)} de nuvifit Premium` : "a nuvifit Premium para sempre");
+    ? (months ? `${dur(months)} of nevufit Premium` : "nevufit Premium forever")
+    : (months ? `${dur(months)} de nevufit Premium` : "a nevufit Premium para sempre");
 
   const subject = en ? `You've been gifted ${what} 🎁` : `Ofereceram-te ${what} 🎁`;
   const intro = en
@@ -58,16 +58,16 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
 
   const lblCode = en ? "YOUR CODE" : "O TEU CÓDIGO";
   const lblHow = en ? "How to use" : "Como usar";
-  const lblCta = en ? "Open nuvifit" : "Abrir a nuvifit";
+  const lblCta = en ? "Open nevufit" : "Abrir a nevufit";
   const lblOnce = en ? "This code can only be used once." : "O código só pode ser usado uma vez.";
   const lblBye = en ? "Enjoy your workouts!" : "Bons treinos!";
   const lblHi = en ? "Hi!" : "Olá!";
 
-  const text = `${lblHi}\n\n${subject.replace(" 🎁", "")}: ${intro}\n\n${lblCode}: ${code}\n\n${lblHow}:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n${lblOnce}\n\n${lblBye}\nnuvifit · www.nuvifit.app`;
+  const text = `${lblHi}\n\n${subject.replace(" 🎁", "")}: ${intro}\n\n${lblCode}: ${code}\n\n${lblHow}:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\n${lblOnce}\n\n${lblBye}\nnevufit · www.nuvifit.app`;
 
   const html = `<!doctype html><html lang="${lang}"><body style="margin:0;background:#f3ede3;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#33291a">
 <div style="max-width:520px;margin:0 auto;padding:28px 20px">
-<div style="font-size:34px;line-height:.86;letter-spacing:-1.5px;margin-bottom:22px"><b style="font-weight:800">nuvi</b><br><span style="font-weight:500;color:#8f7d5e">fit.</span></div>
+<div style="font-size:34px;line-height:.86;letter-spacing:-1.5px;margin-bottom:22px"><b style="font-weight:800">nevu</b><br><span style="font-weight:800;color:#8f7d5e">fit.</span></div>
 <div style="background:#fffaf2;border-radius:22px;padding:26px;border:1px solid rgba(163,145,113,.25)">
 <h1 style="font-size:24px;letter-spacing:-.5px;margin:0 0 8px">${esc(subject)}</h1>
 <p style="margin:0 0 20px;color:#6f6250;font-size:15px;line-height:1.5">${esc(intro)}</p>
@@ -76,7 +76,7 @@ function mail(code: string, months: number | null, lang: "pt" | "en" = "pt") {
 <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.55;color:#33291a">${steps.map((s) => `<li style="margin-bottom:6px">${esc(s)}</li>`).join("")}</ol>
 <p style="text-align:center;margin:24px 0 4px"><a href="https://www.nuvifit.app" style="display:inline-block;background:#8f7d5e;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:14px">${lblCta}</a></p>
 <p style="font-size:13px;color:#8f7d5e;margin:16px 0 0;text-align:center">${lblOnce}</p>
-</div><p style="font-size:12px;color:#8f7d5e;text-align:center;margin-top:18px">nuvifit · www.nuvifit.app</p></div></body></html>`;
+</div><p style="font-size:12px;color:#8f7d5e;text-align:center;margin-top:18px">nevufit · www.nuvifit.app</p></div></body></html>`;
 
   return { subject, text, html };
 }
@@ -115,7 +115,7 @@ Deno.serve(async (req) => {
     try {
       const t = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass } });
       await t.sendMail({
-        from: Deno.env.get("MAIL_FROM") || `nuvifit <${user}>`,
+        from: Deno.env.get("MAIL_FROM") || `nevufit <${user}>`,
         to: g.recipient_email,
         subject: m.subject,
         text: m.text,
@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: Deno.env.get("MAIL_FROM") || "nuvifit <geral@nuvifit.app>",
+        from: Deno.env.get("MAIL_FROM") || "nevufit <geral@nuvifit.app>",
         to: [g.recipient_email],
         subject: m.subject,
         text: m.text,

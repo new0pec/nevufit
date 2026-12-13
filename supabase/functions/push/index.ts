@@ -1,11 +1,11 @@
-// nuvifit · lembretes por notificação para registar o peso a meio da semana de treino
+// nevufit · lembretes por notificação para registar o peso a meio da semana de treino
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import webpush from "npm:web-push@3.6.7";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app"];
+const ORIGINS = ["https://www.nuvifit.app", "https://nuvifit.app", "https://nuvifit.vercel.app", "https://www.nevufit.app", "https://nevufit.app"];
 const PUSH_HOSTS = [/\.googleapis\.com$/, /\.push\.apple\.com$/, /\.mozilla\.com$/, /\.notify\.windows\.com$/, /\.mozaws\.net$/];
 // dias de treino por semana (0 = domingo) — igual à app
 const SCHED: Record<number, number[]> = { 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6], 7: [1, 2, 3, 4, 5, 6, 0] };
@@ -131,7 +131,7 @@ Deno.serve(async (req) => {
         if (row.last_test && Date.now() - new Date(row.last_test).getTime() < 30_000) return json(req, { error: "too_soon" }, 429);
         await vapid();
         await db.from("push_subscriptions").update({ last_test: new Date().toISOString() }).eq("endpoint", b.endpoint);
-        return json(req, { result: await send(row, TEST[row.lang as "pt" | "en"] || TEST.pt, "nuvifit-test") });
+        return json(req, { result: await send(row, TEST[row.lang as "pt" | "en"] || TEST.pt, "nevufit-test") });
       }
 
       case "cron": {
@@ -154,7 +154,7 @@ Deno.serve(async (req) => {
           const chunk = due.slice(i, i + BATCH);
           await Promise.allSettled(chunk.map(async (r) => {
             const t = localParts(r.tz);
-            const res = await send(r, TEXT[r.lang as "pt" | "en"] || TEXT.pt, "nuvifit-weigh");
+            const res = await send(r, TEXT[r.lang as "pt" | "en"] || TEXT.pt, "nevufit-weigh");
             if (res === "sent") {
               sent++;
               await db.from("push_subscriptions").update({ last_sent: t.date }).eq("endpoint", r.endpoint);

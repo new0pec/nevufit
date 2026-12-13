@@ -1,4 +1,4 @@
-# nuvifit
+# nevufit
 
 Aplicação web progressiva (PWA) de treino e nutrição em português (e inglês), alojada na **Vercel** com backend em **Supabase**.
 
@@ -81,6 +81,6 @@ Configura os segredos no painel do Supabase (ou via `supabase secrets set`):
 | `SMTP_HOST`, `SMTP_USER`, `SMTP_PASS` | `gift-email` | Sim (ou Resend) | Credenciais SMTP para envio de códigos de oferta |
 | `SMTP_PORT` | `gift-email` | Não | Porta SMTP (por defeito `465`) |
 | `RESEND_API_KEY` | `gift-email` | Alternativa | API key da Resend caso não uses SMTP |
-| `MAIL_FROM` | `gift-email` | Não | Remetente (ex.: `nuvifit <geral@nuvifit.app>`) |
+| `MAIL_FROM` | `gift-email` | Não | Remetente (ex.: `nevufit <geral@nuvifit.app>`) |
 
 *(O segredo `push_cron` é criado pela migração dos lembretes e as chaves VAPID são geradas pela própria função `push` na primeira utilização. Ficam todos guardados no Supabase Vault; não é preciso configurá-los.)*

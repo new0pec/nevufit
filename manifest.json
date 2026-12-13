@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "nuvifit",
-  "short_name": "nuvifit",
+  "name": "nevufit",
+  "short_name": "nevufit",
   "description": "Treinos curtos ao teu ritmo e receitas simples adaptadas ao teu objetivo.",
   "lang": "pt-PT",
   "start_url": "/",
@@ -17,18 +17,18 @@
   ],
   "icons": [
     {
-      "src": "/icon.png?v=2",
+      "src": "/icon.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/apple-touch-icon.png?v=2",
+      "src": "/apple-touch-icon.png?v=3",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/favicon.svg?v=2",
+      "src": "/favicon.svg?v=3",
       "sizes": "any",
       "type": "image/svg+xml"
     }
