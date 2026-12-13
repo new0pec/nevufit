@@ -662,7 +662,8 @@ let S;
    por isso só leva já para o novo quem ainda não tem nada guardado neste telemóvel. Quem tem dados vê um aviso (sheetMoved). */
 const NEW_HOME="https://www.nevufit.com";
 const OLD_HOST=["www.nuvifit.app","nuvifit.app","nuvifit.vercel.app","brisa-fit.vercel.app"].includes(location.hostname);
-if(OLD_HOST){let has=true;try{has=["nevufit","nuvifit","brisa-fit"].some(k=>localStorage.getItem(k))}catch(e){}if(!has)location.replace(NEW_HOME+location.pathname+location.search)}
+let LEAVING=false; /* a sair para o novo endereço: não grava nada aqui, senão o endereço antigo ficava com um perfil vazio */
+if(OLD_HOST){let has=true;try{has=["nevufit","nuvifit","brisa-fit"].some(k=>localStorage.getItem(k))}catch(e){}if(!has){LEAVING=true;location.replace(NEW_HOME+location.pathname+location.search)}}
 /* (removido por segurança: a importação de estado pelo endereço #nvm= permitia injetar dados por um link) */
 if(location.hash.startsWith("#nvm="))history.replaceState(null,"",location.pathname+location.search);
 try{S=JSON.parse(localStorage.getItem("nevufit")||localStorage.getItem("nuvifit")||localStorage.getItem("brisa-fit"))||structuredClone(DEF)}catch(e){S=structuredClone(DEF)}
@@ -696,7 +697,7 @@ function cleanState(){
   if(S.favEx!==undefined)S.favEx=Array.isArray(S.favEx)?S.favEx.filter(x=>typeof x==="string"&&EX[x]):[];
 }
 function migrate(){try{cleanState()}catch(e){console.error(e);try{window.Sentry&&Sentry.captureException(e)}catch(_){}}if(!S.eaten)S.eaten={};{const lim=new Date(today);lim.setDate(lim.getDate()-400);for(const d in S.eaten)if(new Date(d+"T12:00")<lim)delete S.eaten[d];for(const d in (S.plates||{}))if(new Date(d+"T12:00")<lim)delete S.plates[d];const l2=new Date(today);l2.setDate(l2.getDate()-60);for(const d in (S.recDay||{}))if(new Date(d+"T12:00")<l2)delete S.recDay[d]}if(!S.plates)S.plates={};if(S.weights&&S.weights.some(w=>w.ex)){S.weights=S.weights.filter(w=>!w.ex);if(!S.weights.length&&S.screen==="app")seedWeights()}if(S.screen==="app"&&!S.weights.length)seedWeights();if(!S.startDate&&S.weights.length)S.startDate=S.weights[0].date;if(S.sub==="trial"&&!S.trialEnd)S.trialEnd=iso(addDays(new Date(),7));try{subActive()}catch(e){}}
-function save(local){try{localStorage.setItem("nevufit",JSON.stringify(S));localStorage.removeItem("brisa-fit");localStorage.removeItem("nuvifit")}catch(e){}if(!local)schedulePush()}
+function save(local){if(LEAVING)return;try{localStorage.setItem("nevufit",JSON.stringify(S));localStorage.removeItem("brisa-fit");localStorage.removeItem("nuvifit")}catch(e){}if(!local)schedulePush()}
 
 /* ---------- helpers ---------- */
 const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
