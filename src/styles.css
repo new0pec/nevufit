@@ -50,6 +50,12 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.
 .statusbar .ic{display:flex;gap:6px;align-items:center}
 .device .top-safe{padding-top:max(env(safe-area-inset-top),58px)}
 @media (max-width:500px){.device .top-safe{padding-top:max(env(safe-area-inset-top),20px)}}
+/* ecrãs táteis grandes (iPhone Duo aberto, iPad): sem moldura desenhada, a app ocupa a altura toda numa coluna centrada */
+@media (min-width:501px) and (hover:none) and (pointer:coarse){
+  .device{width:min(100%,620px);height:100%;max-height:none;border-radius:0;box-shadow:0 0 90px -30px rgba(80,30,50,.28)!important}
+  .statusbar{display:none!important}
+  .device .top-safe{padding-top:max(env(safe-area-inset-top),20px)}
+}
 
 /* glass */
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
