@@ -1280,7 +1280,7 @@ function sheetFood(){
   const x=FCUR,edit=x.idx!=null;
   openSheet(`${sheetHead("")}<div class="stack">
    <div class="row" style="gap:12px"><span class="demo lg">${FG_EMO[x.gr]||"🍽️"}</span><div style="min-width:0"><h2 style="font-size:21px;line-height:1.2">${esc(x.n)}</h2><div class="small muted">${(FGROUPS.find(g=>g[0]===x.gr)||FGROUPS[14])[1]}</div></div></div>
-   <div class="dcard"><div class="row between" style="margin:2px 0 10px"><button class="cbtn press" data-a="fstep:-10" aria-label="Menos 10 g">${I("<path d='M5 12h14'/>",20,2.6)}</button><div style="text-align:center"><input id="gIn" inputmode="numeric" value="${x.g}" aria-label="Gramas" style="width:120px;text-align:center;border:0;background:transparent;font-size:42px;font-weight:800;font-family:var(--display)"><div class="muted small">g</div></div><button class="cbtn press" data-a="fstep:10" aria-label="Mais 10 g">${I("<path d='M12 5v14M5 12h14'/>",20,2.6)}</button></div>
+   <div class="dcard"><div class="row between" style="margin:2px 0 10px"><button class="cbtn press" data-a="fstep:-10" aria-label="Menos 10 g">${I("<path d='M5 12h14'/>",20,2.6)}</button><div style="text-align:center"><input id="gIn" inputmode="numeric" value="${x.g}" aria-label="Gramas" class="bignum"><div class="muted small">g</div></div><button class="cbtn press" data-a="fstep:10" aria-label="Mais 10 g">${I("<path d='M12 5v14M5 12h14'/>",20,2.6)}</button></div>
     <div class="dquick">${[50,100,150,200].map(g=>`<button class="press ${x.g===g?"on":""}" data-a="fg:${g}">${g} g</button>`).join("")}</div>
     <div id="fnums">${foodNums()}</div></div>
    <button class="btn dark press" data-a="${edit?"fsave":"fadd"}">${edit?"Guardar":"Adicionar ao prato"}</button>
@@ -2112,7 +2112,7 @@ function sheetDay(i){
 function sheetWeight(){
   const w=curWeight();
   openSheet(`${sheetHead("Registar peso")}<div class="stack"><p class="muted" style="margin:0">Pesa-te sempre no mesmo dia da semana, de manhã e em jejum, para comparar melhor.</p>
-   <div class="glass card row" style="justify-content:center;gap:16px"><button class="cbtn press" data-a="wbump:-1" aria-label="Menos 500 g">${I("<path d='M5 12h14'/>",20,2.6)}</button><div style="text-align:center"><input id="wIn" inputmode="decimal" value="${kg(w)}" aria-label="Peso em kg" style="width:120px;text-align:center;border:0;background:transparent;font-size:44px;font-weight:800;font-family:var(--display)"><div class="muted small">kg</div></div><button class="cbtn press" data-a="wbump:1" aria-label="Mais 500 g">${I(IC.plus,20,2.6)}</button></div>
+   <div class="glass card row" style="justify-content:center;gap:16px"><button class="cbtn press" data-a="wbump:-1" aria-label="Menos 500 g">${I("<path d='M5 12h14'/>",20,2.6)}</button><div style="text-align:center"><input id="wIn" inputmode="decimal" value="${kg(w)}" aria-label="Peso em kg" class="bignum"><div class="muted small">kg</div></div><button class="cbtn press" data-a="wbump:1" aria-label="Mais 500 g">${I(IC.plus,20,2.6)}</button></div>
    <button class="btn press" data-a="saveW">Guardar</button></div>`);
 }
 

@@ -133,7 +133,9 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.
 .field+.field{border-top:1px solid var(--hair)}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:40px;height:40px;border-radius:11px;background:rgba(118,118,128,.14);display:grid;place-items:center;font-size:20px;font-weight:600}
-.stepper input{width:64px;text-align:center;border:0;background:transparent;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+/* padding:0 é preciso: o iOS dá aos campos um espaço lateral proporcional à letra, que cortava os números */
+.bignum{display:block;margin:0 auto;width:clamp(112px,38vw,150px);padding:0;text-align:center;border:0;border-radius:0;background:transparent;font-size:clamp(36px,11.5vw,44px);font-weight:800;font-family:var(--display);font-variant-numeric:tabular-nums}
+.stepper input{padding:0;width:64px;text-align:center;border:0;background:transparent;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .stepper input:focus{outline:none;background:rgba(255,255,255,.7);border-radius:8px}
 .sk{display:block;border-radius:12px;background:linear-gradient(90deg,rgba(143,125,94,.10) 25%,rgba(143,125,94,.22) 37%,rgba(143,125,94,.10) 63%);background-size:400% 100%;animation:shimmer 1.4s ease-in-out infinite}
 .sk-line{height:12px;border-radius:6px}
