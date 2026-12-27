@@ -1042,7 +1042,7 @@ async function adminGenerate(){
   sheetAdminCodes()
 }
 function renderPaywall(modal){
-  const sel=S.plan==="mensal"?"mensal":"anual",o=annualOffer(),anual=sel==="anual",pm=o.price/12,save=Math.round((1-o.price/(PRICE.mensal*12))*100);
+  const sel=S.plan==="mensal"?"mensal":"anual",o=annualOffer(),anual=sel==="anual",pm=o.price/12,save=Math.round((1-o.price/(o.was||PRICE.mensal*12))*100); /* em promoção compara com o preço riscado; sem promoção, com 12 meses do mensal */
   const html=`<div class="stack enter" style="gap:16px">
     <div style="text-align:center;padding-top:6px"><span class="pill rose">${I(IC.star,13,2.2)} nevufit Premium</span><h1 style="font-size:28px;font-weight:800;margin-top:10px">${anual?"Treina sem limites durante 7 dias":"Treina sem limites"}</h1><p class="muted" style="margin:6px 0 0">${anual?"Cancela quando quiseres antes do fim do teste.":"Cancela quando quiseres."}</p></div>
     ${o.promo?`<div class="glass card row promo-banner" style="gap:12px"><span class="pill rose" style="padding:8px">${I(IC.star,16,2.2)}</span><div style="flex:1"><b>${o.title}</b><div class="small muted">Anual a <span class="num">${eur(o.price)}</span> em vez de <s class="num">${eur(o.was)}</s> · até ${dShort(o.until)}</div></div></div>`:""}
