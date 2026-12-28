@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: Deno.env.get("MAIL_FROM") || "nevufit <geral@nuvifit.app>",
+        from: Deno.env.get("MAIL_FROM") || "nevufit <codigo@nevufit.com>",
         to: [g.recipient_email],
         subject: m.subject,
         text: m.text,
